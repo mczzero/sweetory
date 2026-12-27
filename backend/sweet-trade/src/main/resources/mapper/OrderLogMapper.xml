@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sweetory.trade.mapper.OrderLogMapper">
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO order_log (order_id, action, title, detail, operator, created_at)
+        VALUES (#{orderId}, #{action}, #{title}, #{detail}, #{operator}, #{createdAt})
+    </insert>
+
+    <select id="findByOrderId" resultType="com.sweetory.trade.entity.OrderLog">
+        SELECT id, order_id, action, title, detail, operator, created_at
+        FROM order_log WHERE order_id = #{orderId} ORDER BY created_at ASC, id ASC
+    </select>
+</mapper>

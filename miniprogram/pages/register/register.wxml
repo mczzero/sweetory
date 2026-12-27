@@ -1,0 +1,38 @@
+<view class="register-page">
+  <view class="container">
+    <view class="reg-head">
+      <view class="eyebrow">JOIN SWEETORY</view>
+      <view class="reg-title serif">嗨，新甜友。<text>很高兴遇见你。</text></view>
+      <text class="reg-desc">注册一个甜序账号，收藏心动的甜，预约刚好的时间。</text>
+    </view>
+
+    <view class="reg-card card">
+      <view class="field">
+        <text class="field-label">登录账号 <text class="field-tip">4–20 位字母、数字或下划线</text></text>
+        <input class="input reg-input" value="{{username}}" data-field="username" maxlength="20" placeholder="例如：sweet_lover" placeholder-class="placeholder" bindinput="onInput" />
+      </view>
+      <view class="field">
+        <text class="field-label">昵称 <text class="field-tip">2–20 个字符</text></text>
+        <input class="input reg-input" value="{{nickname}}" data-field="nickname" maxlength="20" placeholder="我们怎么称呼你" placeholder-class="placeholder" bindinput="onInput" />
+      </view>
+      <view class="field">
+        <text class="field-label">手机号 <text class="field-tip">选填，方便门店联系</text></text>
+        <input class="input reg-input" value="{{phone}}" data-field="phone" type="number" maxlength="11" placeholder="11 位手机号" placeholder-class="placeholder" bindinput="onInput" />
+      </view>
+      <view class="field">
+        <text class="field-label">设置密码 <text class="field-tip">6–32 位</text></text>
+        <input class="input reg-input" value="{{password}}" password="{{true}}" data-field="password" maxlength="32" placeholder="至少 6 位" placeholder-class="placeholder" bindinput="onInput" />
+      </view>
+      <view class="field">
+        <text class="field-label">确认密码</text>
+        <input class="input reg-input" value="{{confirmPassword}}" password="{{true}}" data-field="confirmPassword" maxlength="32" placeholder="再输入一次密码" placeholder-class="placeholder" bindinput="onInput" bindconfirm="submit" />
+      </view>
+      <text class="reg-agree">完成注册即表示你已阅读并同意甜序的预约须知与隐私保护说明，并知悉本站支付为演示流程。</text>
+      <view wx:if="{{error}}" class="reg-error">{{error}}</view>
+      <button class="btn btn-primary btn-lg btn-block {{loading ? 'btn-disabled' : ''}}" hover-class="press" bindtap="submit">{{loading ? '正在为你准备账号…' : '注册并开始选甜'}}</button>
+    </view>
+
+    <view class="reg-switch">已经有账号了？<text class="reg-link" bindtap="goLogin">直接登录 ›</text></view>
+    <view class="safe-bottom"></view>
+  </view>
+</view>

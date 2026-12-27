@@ -1,0 +1,10 @@
+{
+  "name": "sweetory-qa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "甜序浏览器端到端与视觉验证脚本",
+  "dependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

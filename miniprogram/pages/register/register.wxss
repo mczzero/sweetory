@@ -1,0 +1,86 @@
+.register-page {
+  padding: 22rpx 0 40rpx;
+}
+
+.reg-head {
+  padding: 8rpx 4rpx 30rpx;
+}
+
+.reg-title {
+  margin-top: 14rpx;
+  font-size: 54rpx;
+  font-weight: 600;
+  line-height: 1.42;
+}
+
+.reg-title text {
+  display: block;
+}
+
+.reg-desc {
+  display: block;
+  margin-top: 14rpx;
+  color: #6f5c57;
+  font-size: 25rpx;
+  line-height: 1.8;
+}
+
+.reg-card {
+  display: flex;
+  flex-direction: column;
+  gap: 22rpx;
+  padding: 34rpx 26rpx 30rpx;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.field-label {
+  color: #6f5c57;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.field-tip {
+  margin-left: 8rpx;
+  color: #9d8b84;
+  font-size: 20rpx;
+  font-weight: 400;
+}
+
+.reg-input {
+  height: 90rpx;
+  padding: 0 26rpx;
+  background: #faf7f1;
+  font-size: 27rpx;
+}
+
+.reg-agree {
+  color: #9d8b84;
+  font-size: 21rpx;
+  line-height: 1.75;
+}
+
+.reg-error {
+  padding: 18rpx 22rpx;
+  border-radius: 18rpx;
+  background: #fbebed;
+  color: #993447;
+  font-size: 23rpx;
+  line-height: 1.65;
+}
+
+.reg-switch {
+  margin-top: 30rpx;
+  color: #6f5c57;
+  font-size: 24rpx;
+  text-align: center;
+}
+
+.reg-link {
+  color: #7c2d3e;
+  font-weight: 600;
+}

@@ -1,0 +1,66 @@
+<view class="mine-page">
+  <view class="container">
+    <view class="page-head">
+      <view class="eyebrow">MY SWEETORY</view>
+      <view class="page-title">我的甜序</view>
+      <text class="page-desc">把喜欢与偏好留在这里，每一次相见都更合心意。</text>
+    </view>
+
+    <view wx:if="{{loggedIn && user}}" class="user-card">
+      <view class="user-top">
+        <view class="user-avatar serif">{{avatarText}}</view>
+        <view class="user-copy">
+          <text class="user-name serif">{{user.nickname}}</text>
+          <text class="user-account">@{{user.username}} · {{user.role === 'ADMIN' ? '甜序主理人' : '甜序甜友'}}</text>
+        </view>
+      </view>
+      <view class="user-stats">
+        <view bindtap="goOrders"><text class="stat-num price">{{stats.orders}}</text><text class="stat-label">甜蜜预约</text></view>
+        <view bindtap="goFavorites"><text class="stat-num price">{{stats.favorites}}</text><text class="stat-label">心动收藏</text></view>
+        <view bindtap="goAddresses"><text class="stat-num price">{{stats.addresses}}</text><text class="stat-label">收货地址</text></view>
+      </view>
+    </view>
+
+    <view wx:else class="guest-card card">
+      <view class="guest-mark serif">甜</view>
+      <view class="guest-copy">
+        <text class="guest-title serif">登录，开启你的甜序时光</text>
+        <text class="guest-desc">保存购物袋、收藏心动的甜点，预约刚好的时间。</text>
+      </view>
+      <button class="btn btn-primary btn-block" hover-class="press" bindtap="goLogin">登录 / 注册</button>
+    </view>
+
+    <view class="menu-card card">
+      <view class="menu-row" bindtap="goOrders" hover-class="row-hover">
+        <view class="menu-icon wine">单</view>
+        <view class="menu-copy"><text class="menu-title">我的预约</text><text class="menu-desc">查看预约进度、付款与评价</text></view>
+        <text class="menu-arrow">›</text>
+      </view>
+      <view class="menu-row" bindtap="goFavorites" hover-class="row-hover">
+        <view class="menu-icon rose">心</view>
+        <view class="menu-copy"><text class="menu-title">我的收藏</text><text class="menu-desc">那些多看了一眼的甜点</text></view>
+        <text class="menu-arrow">›</text>
+      </view>
+      <view class="menu-row" bindtap="goAddresses" hover-class="row-hover">
+        <view class="menu-icon gold">址</view>
+        <view class="menu-copy"><text class="menu-title">收货地址</text><text class="menu-desc">管理同城配送的常用地址</text></view>
+        <text class="menu-arrow">›</text>
+      </view>
+      <view class="menu-row" bindtap="goMenu" hover-class="row-hover">
+        <view class="menu-icon sage">甜</view>
+        <view class="menu-copy"><text class="menu-title">逛逛今日甜选</text><text class="menu-desc">每日现做，当季鲜果</text></view>
+        <text class="menu-arrow">›</text>
+      </view>
+    </view>
+
+    <view class="info-card">
+      <text class="info-title serif">甜序 Sweetory</text>
+      <text class="info-line">手作甜点预约平台 · 微信小程序端 v1.0.0</text>
+      <text class="info-line">本小程序为演示项目，支付为模拟流程，不会产生真实扣款。</text>
+      <text class="info-slogan serif">把日子，过甜一点。</text>
+    </view>
+
+    <button wx:if="{{loggedIn}}" class="btn logout-btn" bindtap="logout">退出登录</button>
+    <view class="safe-bottom"></view>
+  </view>
+</view>

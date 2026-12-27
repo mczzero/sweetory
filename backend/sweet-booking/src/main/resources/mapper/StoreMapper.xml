@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sweetory.booking.mapper.StoreMapper">
+    <sql id="columns">id, name, short_name, district, address, phone, hours, intro, tags, theme, sort_order, status, created_at</sql>
+
+    <select id="findAllActive" resultType="com.sweetory.booking.entity.Store">
+        SELECT <include refid="columns"/> FROM store WHERE status = 1 ORDER BY sort_order ASC, id ASC
+    </select>
+
+    <select id="findById" resultType="com.sweetory.booking.entity.Store">
+        SELECT <include refid="columns"/> FROM store WHERE id = #{id}
+    </select>
+</mapper>

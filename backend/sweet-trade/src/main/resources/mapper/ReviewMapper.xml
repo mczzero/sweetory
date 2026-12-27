@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sweetory.trade.mapper.ReviewMapper">
+    <sql id="joinedColumns">
+        r.id, r.order_id, o.order_no, r.user_id, r.user_name, r.rating, r.content, r.tags, r.reply, r.reply_at,
+        r.status, r.created_at, r.updated_at
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO review (order_id, user_id, user_name, rating, content, tags, status)
+        VALUES (#{orderId}, #{userId}, #{userName}, #{rating}, #{content}, #{tags}, #{status})
+    </insert>
+
+    <select id="findByOrderId" resultType="com.sweetory.trade.entity.Review">
+        SELECT <include refid="joinedColumns"/> FROM review r JOIN sweet_order o ON o.id = r.order_id
+        WHERE r.order_id = #{orderId}
+    </select>
+
+    <select id="findById" resultType="com.sweetory.trade.entity.Review">
+        SELECT <include refid="joinedColumns"/> FROM review r JOIN sweet_order o ON o.id = r.order_id
+        WHERE r.id = #{id}
+    </select>
+
+    <select id="findPublic" resultType="com.sweetory.trade.entity.Review">
+        SELECT <include refid="joinedColumns"/> FROM review r JOIN sweet_order o ON o.id = r.order_id
+        WHERE r.status = 1
+        <if test="productId != null">
+            AND EXISTS (SELECT 1 FROM order_item oi WHERE oi.order_id = r.order_id AND oi.product_id = #{productId})
+        </if>
+        <choose>
+            <when test="featured">ORDER BY r.rating DESC, r.created_at DESC, r.id DESC</when>
+            <otherwise>ORDER BY r.created_at DESC, r.id DESC</otherwise>
+        </choose>
+        LIMIT #{limit}
+    </select>
+
+    <sql id="adminWhere">
+        <where>
+            <if test="q.keyword != null and q.keyword != ''">
+                AND (r.content LIKE CONCAT('%', #{q.keyword}, '%')
+                  OR r.user_name LIKE CONCAT('%', #{q.keyword}, '%')
+                  OR o.order_no LIKE CONCAT('%', #{q.keyword}, '%'))
+            </if>
+            <if test="q.rating != null">
+                AND r.rating = #{q.rating}
+            </if>
+            <if test="q.status != null">
+                AND r.status = #{q.status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="findAdminPage" resultType="com.sweetory.trade.entity.Review">
+        SELECT <include refid="joinedColumns"/> FROM review r JOIN sweet_order o ON o.id = r.order_id
+        <include refid="adminWhere"/>
+        ORDER BY r.created_at DESC, r.id DESC
+        LIMIT #{q.size} OFFSET #{q.offset}
+    </select>
+
+    <select id="countAdmin" resultType="long">
+        SELECT COUNT(*) FROM review r JOIN sweet_order o ON o.id = r.order_id
+        <include refid="adminWhere"/>
+    </select>
+
+    <update id="updateReply">
+        UPDATE review SET reply = #{reply}, reply_at = #{replyAt}, updated_at = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE review SET status = #{status}, updated_at = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+</mapper>

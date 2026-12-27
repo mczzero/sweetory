@@ -1,0 +1,77 @@
+<view class="orders-page">
+  <view class="container">
+    <view class="page-head">
+      <view class="eyebrow">MY RESERVATIONS</view>
+      <view class="page-title">我的预约</view>
+      <text class="page-desc">每一次认真吃过的甜，都值得被好好记住。</text>
+    </view>
+
+    <view wx:if="{{!loggedIn}}" class="empty card">
+      <view class="empty-icon">单</view>
+      <view class="empty-title">登录后查看甜蜜记录</view>
+      <text class="empty-desc">预约状态、取餐时间与评价入口，都会在这里等你。</text>
+      <button class="btn btn-primary" bindtap="goLogin">去登录</button>
+    </view>
+
+    <view wx:elif="{{loading}}" class="loading-list">
+      <view class="skeleton order-skeleton" wx:for="{{[1,2,3]}}" wx:key="*this"></view>
+    </view>
+
+    <view wx:elif="{{error}}" class="error-card card">
+      <text>{{error}}</text>
+      <button class="btn btn-outline btn-sm" bindtap="reload">重新加载</button>
+    </view>
+
+    <view wx:else>
+      <scroll-view scroll-x class="tabs-scroll" enable-flex="true" show-scrollbar="{{false}}">
+        <view class="tabs-row">
+          <view
+            wx:for="{{tabs}}"
+            wx:key="key"
+            class="tab {{currentTab === item.key ? 'active' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="selectTab"
+          >{{item.label}}</view>
+        </view>
+      </scroll-view>
+
+      <view class="orders-count">共 {{total}} 笔甜蜜记录</view>
+
+      <view wx:if="{{rows.length === 0}}" class="empty card">
+        <view class="empty-icon">单</view>
+        <view class="empty-title">还没有甜蜜记录</view>
+        <text class="empty-desc">挑一份喜欢的甜点，预约一个刚好的时间，让今天多一点期待。</text>
+        <button class="btn btn-primary" bindtap="goMenu">去逛甜点菜单</button>
+      </view>
+
+      <view wx:else class="order-list">
+        <view class="order-card card" wx:for="{{rows}}" wx:key="id">
+          <view class="order-top">
+            <text class="order-no">订单 {{item.orderNo}}</text>
+            <text class="status-pill {{item.statusTone}}">{{item.statusLabel}}</text>
+          </view>
+          <view class="order-body">
+            <image class="order-img" src="{{item.firstImage}}" mode="aspectFill" data-id="{{item.id}}" bindtap="goDetail"></image>
+            <view class="order-copy" data-id="{{item.id}}" bindtap="goDetail">
+              <text class="order-name serif">{{item.firstName}}<text wx:if="{{item.otherCount}}" class="order-other"> 等 {{item.otherCount + 1}} 款</text></text>
+              <text class="order-meta">{{item.modeLabel}} · {{item.storeName}}</text>
+              <text class="order-time">{{item.dateText}} · {{item.slotLabel}}</text>
+            </view>
+            <view class="order-price"><text>共 {{item.pieces}} 件</text><text class="price">{{item.payAmountText}}</text></view>
+          </view>
+          <view class="order-hint"><view class="hint-dot"></view><text>{{item.hint}}</text></view>
+          <view class="order-actions">
+            <button wx:if="{{item.canPay}}" class="btn btn-ghost btn-sm" data-id="{{item.id}}" bindtap="cancelOrder">取消预约</button>
+            <button wx:if="{{item.canPay}}" class="btn btn-primary btn-sm" data-id="{{item.id}}" bindtap="goPay">去支付 →</button>
+            <button wx:if="{{item.canComplete}}" class="btn btn-outline btn-sm" data-id="{{item.id}}" bindtap="goDetail">查看详情</button>
+            <button wx:if="{{item.canComplete}}" class="btn btn-primary btn-sm" data-id="{{item.id}}" bindtap="completeOrder">确认完成</button>
+            <button wx:if="{{item.canReview}}" class="btn btn-ghost btn-sm" data-id="{{item.id}}" bindtap="goDetail">稍后再评</button>
+            <button wx:if="{{item.canReview}}" class="btn btn-primary btn-sm" data-id="{{item.id}}" bindtap="goReview">写评价 →</button>
+            <button wx:if="{{!item.canPay && !item.canComplete && !item.canReview}}" class="btn btn-outline btn-sm" data-id="{{item.id}}" bindtap="goDetail">查看详情 →</button>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="safe-bottom"></view>
+  </view>
+</view>

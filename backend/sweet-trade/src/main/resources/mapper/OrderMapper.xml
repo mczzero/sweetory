@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sweetory.trade.mapper.OrderMapper">
+    <sql id="orderColumns">
+        id, order_no, user_id, user_name, status, fulfillment, store_id, store_name, store_address, store_phone,
+        slot_id, appointment_date, slot_label, party_size, address_snapshot, contact_name, contact_phone, remark,
+        items_amount, delivery_fee, payable_amount, pay_method, paid_at, completed_at, cancelled_at, cancel_reason,
+        refund_reason, refund_note, refund_requested_at, refunded_at, refund_prev_status, reviewed, idempotency_key,
+        created_at, updated_at
+    </sql>
+
+    <sql id="eligibleStatus">('PAID','PREPARING','READY','COMPLETED','REFUNDING')</sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sweet_order (order_no, user_id, user_name, status, fulfillment, store_id, store_name, store_address,
+                                 store_phone, slot_id, appointment_date, slot_label, party_size, address_snapshot,
+                                 contact_name, contact_phone, remark, items_amount, delivery_fee, payable_amount,
+                                 pay_method, paid_at, completed_at, cancelled_at, cancel_reason, refund_reason,
+                                 refund_note, refund_requested_at, refunded_at, refund_prev_status, reviewed,
+                                 idempotency_key, created_at, updated_at)
+        VALUES (#{orderNo}, #{userId}, #{userName}, #{status}, #{fulfillment}, #{storeId}, #{storeName}, #{storeAddress},
+                #{storePhone}, #{slotId}, #{appointmentDate}, #{slotLabel}, #{partySize}, #{addressSnapshot},
+                #{contactName}, #{contactPhone}, #{remark}, #{itemsAmount}, #{deliveryFee}, #{payableAmount},
+                #{payMethod}, #{paidAt}, #{completedAt}, #{cancelledAt}, #{cancelReason}, #{refundReason},
+                #{refundNote}, #{refundRequestedAt}, #{refundedAt}, #{refundPrevStatus}, #{reviewed},
+                #{idempotencyKey}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <select id="findById" resultType="com.sweetory.trade.entity.SweetOrder">
+        SELECT <include refid="orderColumns"/> FROM sweet_order WHERE id = #{id}
+    </select>
+
+    <sql id="pageWhere">
+        <where>
+            <if test="q.userId != null">AND o.user_id = #{q.userId}</if>
+            <if test="q.status != null and q.status != ''">
+                <choose>
+                    <when test="q.status == 'ACTIVE'">AND o.status IN ('PAID','PREPARING','READY')</when>
+                    <when test="q.status == 'AFTER_SALE'">AND o.status IN ('REFUNDING','REFUNDED')</when>
+                    <otherwise>AND o.status = #{q.status}</otherwise>
+                </choose>
+            </if>
+            <if test="q.fulfillment != null and q.fulfillment != ''">AND o.fulfillment = #{q.fulfillment}</if>
+            <if test="q.keyword != null and q.keyword != ''">
+                AND (o.order_no LIKE CONCAT('%', #{q.keyword}, '%')
+                  OR o.store_name LIKE CONCAT('%', #{q.keyword}, '%')
+                  OR o.user_name LIKE CONCAT('%', #{q.keyword}, '%')
+                  OR o.contact_name LIKE CONCAT('%', #{q.keyword}, '%')
+                  OR o.contact_phone LIKE CONCAT('%', #{q.keyword}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <select id="findPage" resultType="com.sweetory.trade.entity.SweetOrder">
+        SELECT <include refid="orderColumns"/> FROM sweet_order o
+        <include refid="pageWhere"/>
+        ORDER BY o.created_at DESC, o.id DESC
+        LIMIT #{q.size} OFFSET #{q.offset}
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*) FROM sweet_order o
+        <include refid="pageWhere"/>
+    </select>
+
+    <update id="markPaid">
+        UPDATE sweet_order SET status = 'PAID', pay_method = #{method}, paid_at = #{paidAt}, updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id} AND status = 'PENDING_PAYMENT'
+    </update>
+
+    <update id="startPreparing">
+        UPDATE sweet_order SET status = 'PREPARING', updated_at = CURRENT_TIMESTAMP WHERE id = #{id} AND status = 'PAID'
+    </update>
+
+    <update id="markReady">
+        UPDATE sweet_order SET status = 'READY', updated_at = CURRENT_TIMESTAMP WHERE id = #{id} AND status = 'PREPARING'
+    </update>
+
+    <update id="markCompleted">
+        UPDATE sweet_order SET status = 'COMPLETED', completed_at = #{completedAt}, updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id} AND status = 'READY'
+    </update>
+
+    <update id="markCancelled">
+        UPDATE sweet_order SET status = 'CANCELLED', cancel_reason = #{reason}, cancelled_at = #{cancelledAt},
+                               updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id} AND status = 'PENDING_PAYMENT'
+    </update>
+
+    <update id="markRefunding">
+        UPDATE sweet_order SET status = 'REFUNDING', refund_prev_status = 'PAID', refund_reason = #{reason},
+                               refund_requested_at = #{requestedAt}, updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id} AND status = 'PAID'
+    </update>
+
+    <update id="markRefunded">
+        UPDATE sweet_order SET status = 'REFUNDED', refund_note = #{note}, refunded_at = #{refundedAt},
+                               updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id} AND status = 'REFUNDING'
+    </update>
+
+    <update id="rejectRefund">
+        UPDATE sweet_order SET status = 'PAID', refund_prev_status = NULL, refund_note = #{note},
+                               updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id} AND status = 'REFUNDING'
+    </update>
+
+    <update id="markReviewed">
+        UPDATE sweet_order SET reviewed = 1, updated_at = CURRENT_TIMESTAMP WHERE id = #{id} AND reviewed = 0
+    </update>
+
+    <select id="findExpiredPending" resultType="com.sweetory.trade.entity.SweetOrder">
+        SELECT <include refid="orderColumns"/> FROM sweet_order
+        WHERE status = 'PENDING_PAYMENT' AND created_at &lt; #{cutoff}
+        ORDER BY created_at ASC LIMIT #{limit}
+    </select>
+
+    <select id="stats" resultType="com.sweetory.trade.dto.TradeStats">
+        SELECT
+            COALESCE(SUM(CASE WHEN paid_at IS NOT NULL AND status IN <include refid="eligibleStatus"/>
+                              THEN payable_amount ELSE 0 END), 0) AS total_revenue,
+            COALESCE(SUM(CASE WHEN paid_at IS NOT NULL AND status IN <include refid="eligibleStatus"/>
+                              AND paid_at &gt;= #{todayStart} THEN payable_amount ELSE 0 END), 0) AS today_revenue,
+            COUNT(*) AS total_orders,
+            COUNT(CASE WHEN created_at &gt;= #{todayStart} THEN 1 END) AS today_orders,
+            COUNT(CASE WHEN status IN ('PAID','PREPARING','READY') THEN 1 END) AS active_orders,
+            COUNT(CASE WHEN status = 'PENDING_PAYMENT' THEN 1 END) AS pending_payment,
+            COUNT(CASE WHEN status = 'REFUNDING' THEN 1 END) AS refunding,
+            COUNT(CASE WHEN status = 'COMPLETED' THEN 1 END) AS completed_orders,
+            COUNT(CASE WHEN appointment_date = #{today} AND status IN ('PAID','PREPARING','READY','COMPLETED') THEN 1 END)
+                AS today_appointments
+        FROM sweet_order
+    </select>
+
+    <select id="revenueByDay" resultType="com.sweetory.trade.dto.DailyMetric">
+        SELECT CAST(paid_at AS DATE) AS metric_day, COALESCE(SUM(payable_amount), 0) AS amount, COUNT(*) AS order_count
+        FROM sweet_order
+        WHERE paid_at IS NOT NULL AND status IN <include refid="eligibleStatus"/> AND paid_at &gt;= #{fromTime}
+        GROUP BY CAST(paid_at AS DATE)
+        ORDER BY metric_day ASC
+    </select>
+
+    <select id="countByStatus" resultType="com.sweetory.trade.dto.StatusMetric">
+        SELECT status AS name, COUNT(*) AS count FROM sweet_order GROUP BY status ORDER BY count DESC
+    </select>
+
+    <select id="countByFulfillment" resultType="com.sweetory.trade.dto.NameValueMetric">
+        SELECT fulfillment AS name, COUNT(*) AS count FROM sweet_order GROUP BY fulfillment ORDER BY count DESC
+    </select>
+
+    <select id="topDesserts" resultType="com.sweetory.trade.dto.NameValueMetric">
+        SELECT oi.product_name AS name, SUM(oi.quantity) AS count, SUM(oi.subtotal) AS amount
+        FROM order_item oi JOIN sweet_order o ON o.id = oi.order_id
+        WHERE o.paid_at IS NOT NULL AND o.status IN <include refid="eligibleStatus"/>
+        GROUP BY oi.product_name
+        ORDER BY count DESC, amount DESC
+        LIMIT 5
+    </select>
+
+    <select id="storeDistribution" resultType="com.sweetory.trade.dto.NameValueMetric">
+        SELECT store_name AS name, COUNT(*) AS count, COALESCE(SUM(payable_amount), 0) AS amount
+        FROM sweet_order
+        WHERE paid_at IS NOT NULL AND status IN <include refid="eligibleStatus"/>
+        GROUP BY store_name
+        ORDER BY amount DESC
+    </select>
+</mapper>

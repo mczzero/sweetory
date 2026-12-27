@@ -1,0 +1,65 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/menu/menu",
+    "pages/cart/cart",
+    "pages/orders/orders",
+    "pages/mine/mine",
+    "pages/detail/detail",
+    "pages/booking/booking",
+    "pages/checkout/checkout",
+    "pages/order-detail/order-detail",
+    "pages/login/login",
+    "pages/register/register",
+    "pages/favorites/favorites",
+    "pages/addresses/addresses"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#f5efe5",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "甜序 Sweetory",
+    "backgroundColor": "#f5efe5",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#9d8b84",
+    "selectedColor": "#7c2d3e",
+    "backgroundColor": "#fffdf8",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "assets/tab/home.png",
+        "selectedIconPath": "assets/tab/home-active.png"
+      },
+      {
+        "pagePath": "pages/menu/menu",
+        "text": "菜单",
+        "iconPath": "assets/tab/menu.png",
+        "selectedIconPath": "assets/tab/menu-active.png"
+      },
+      {
+        "pagePath": "pages/cart/cart",
+        "text": "购物袋",
+        "iconPath": "assets/tab/bag.png",
+        "selectedIconPath": "assets/tab/bag-active.png"
+      },
+      {
+        "pagePath": "pages/orders/orders",
+        "text": "预约单",
+        "iconPath": "assets/tab/orders.png",
+        "selectedIconPath": "assets/tab/orders-active.png"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的",
+        "iconPath": "assets/tab/mine.png",
+        "selectedIconPath": "assets/tab/mine-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

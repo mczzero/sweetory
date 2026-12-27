@@ -1,0 +1,142 @@
+<view class="checkout-page">
+  <view class="container">
+    <view class="page-head">
+      <view class="eyebrow">CONFIRM YOUR SWEET MOMENT</view>
+      <view class="page-title">确认预约</view>
+      <text class="page-desc">选好的甜点与时段，再核对一次。确认后提交，就可以去支付啦。</text>
+    </view>
+
+    <view wx:if="{{needsLogin}}" class="empty card">
+      <view class="empty-icon">约</view>
+      <view class="empty-title">请先登录再结算</view>
+      <text class="empty-desc">登录后即可保留购物袋、预约时段与订单记录。</text>
+      <button class="btn btn-primary" bindtap="goLogin">去登录</button>
+    </view>
+
+    <view wx:elif="{{loading}}" class="loading-wrap">
+      <view class="skeleton co-skeleton"></view>
+      <view class="skeleton co-skeleton small"></view>
+      <view class="skeleton co-skeleton small"></view>
+    </view>
+
+    <view wx:elif="{{error}}" class="empty card">
+      <view class="empty-icon">约</view>
+      <view class="empty-title">确认页暂时没有准备好</view>
+      <text class="empty-desc">{{error}}</text>
+      <button class="btn btn-primary" bindtap="loadAll">再试一次</button>
+    </view>
+
+    <view wx:elif="{{items.length === 0}}" class="empty card">
+      <view class="empty-icon">袋</view>
+      <view class="empty-title">还没有选好要预约的甜点</view>
+      <text class="empty-desc">先在菜单里挑几份想吃的甜点，再去购物袋勾选并来结算。</text>
+      <view class="empty-actions">
+        <button class="btn btn-primary" bindtap="backToCart">回购物袋</button>
+        <button class="btn btn-outline" bindtap="goMenu">去逛菜单</button>
+      </view>
+    </view>
+
+    <view wx:else class="checkout-content">
+      <!-- 01 预约信息 -->
+      <view class="co-card card">
+        <view class="co-head">
+          <text class="co-step">01</text>
+          <view class="co-head-copy"><text class="co-title serif">预约信息</text><text class="co-desc">门店、日期、方式和时段</text></view>
+          <text wx:if="{{draft}}" class="pill wine co-mode">{{modeLabel}}</text>
+        </view>
+
+        <view wx:if="{{draft}}" class="appointment-box">
+          <view class="appointment-copy">
+            <text class="appointment-label">我的预约</text>
+            <text class="appointment-main serif">{{storeName}}</text>
+            <text class="appointment-sub">{{dateText}} · {{slotLabel}}</text>
+          </view>
+          <view class="change-btn" bindtap="goBooking" hover-class="press">修改</view>
+        </view>
+        <view wx:else class="no-draft">
+          <view><text class="no-draft-title">还没有选好预约时段</text><text class="no-draft-desc">先选门店、日期与时段，再回来提交订单。</text></view>
+          <button class="btn btn-primary btn-sm" bindtap="goBooking">去选时段 →</button>
+        </view>
+
+        <view wx:if="{{draft && draft.mode === 'DINE_IN'}}" class="sub-row">
+          <view class="sub-copy"><text class="sub-title">到店人数</text><text class="sub-desc">方便为你留出合适的桌位，最多 8 人</text></view>
+          <view class="stepper">
+            <view class="stepper-btn" bindtap="changeParty" data-delta="-1">−</view>
+            <text class="stepper-num">{{partySize}}</text>
+            <view class="stepper-btn" bindtap="changeParty" data-delta="1">＋</view>
+          </view>
+        </view>
+
+        <view wx:if="{{draft && draft.mode === 'DELIVERY'}}" class="address-block">
+          <view class="address-head">
+            <view class="sub-copy"><text class="sub-title">送到哪里</text><text class="sub-desc">请选择本次配送的收货地址</text></view>
+            <text class="manage-link" bindtap="goAddresses">管理地址</text>
+          </view>
+          <view wx:if="{{addresses.length}}" class="address-list">
+            <view
+              wx:for="{{addresses}}"
+              wx:key="id"
+              class="address-option {{selectedAddressId === item.id ? 'active' : ''}}"
+              data-id="{{item.id}}"
+              bindtap="selectAddress"
+            >
+              <view class="address-radio">✓</view>
+              <view class="address-copy">
+                <view class="address-person-line"><text class="address-person">{{item.contactName}} · {{item.phone}}</text><text wx:if="{{item.isDefault === 1}}" class="pill wine">默认</text></view>
+                <text class="address-detail">{{item.region}} {{item.detail}}</text>
+              </view>
+            </view>
+          </view>
+          <view wx:else class="no-address"><text>还没有收货地址，</text><text class="manage-link" bindtap="goAddresses">去添加一个</text></view>
+        </view>
+      </view>
+
+      <!-- 02 甜点 -->
+      <view class="co-card card">
+        <view class="co-head">
+          <text class="co-step">02</text>
+          <view class="co-head-copy"><text class="co-title serif">确认甜点</text><text class="co-desc">只结算购物袋中已勾选的可预约甜点</text></view>
+        </view>
+        <view class="co-items">
+          <view class="co-item" wx:for="{{items}}" wx:key="productId">
+            <image class="co-item-img" src="{{item.imageUrl}}" mode="aspectFill"></image>
+            <view class="co-item-copy"><text class="co-item-cat">{{item.categoryName}}</text><text class="co-item-name serif">{{item.name}}</text><text class="co-item-sub">{{item.subtitle}}</text></view>
+            <view class="co-item-price"><text>{{item.priceText}} × {{item.quantity}}</text><text class="price">{{item.subtotalText}}</text></view>
+          </view>
+        </view>
+        <view class="co-amounts">
+          <view><text>甜点小计</text><text class="price">{{itemsAmountText}}</text></view>
+          <view><text>配送费</text><text class="price">{{deliveryFeeLabel}}</text></view>
+        </view>
+      </view>
+
+      <!-- 03 备注 -->
+      <view class="co-card card">
+        <view class="co-head">
+          <text class="co-step">03</text>
+          <view class="co-head-copy"><text class="co-title serif">给门店留句话</text><text class="co-desc">有忌口、餐具或特殊安排，都可以写在这里（选填）</text></view>
+        </view>
+        <textarea
+          class="textarea co-textarea"
+          value="{{remark}}"
+          maxlength="300"
+          placeholder="例如：少冰、需要两份餐具、想写一张生日小卡片…"
+          placeholder-class="placeholder"
+          bindinput="onRemarkInput"
+        ></textarea>
+        <text class="co-count">{{remark.length}} / 300</text>
+      </view>
+
+      <!-- 提交 -->
+      <view class="submit-area">
+        <view class="total-row"><text class="total-label serif">应付合计</text><text class="total-price price">{{totalText}}</text></view>
+        <text wx:if="{{submitHint}}" class="submit-hint warning">{{submitHint}}</text>
+        <button class="btn btn-primary btn-lg btn-block {{submitHint || submitting ? 'btn-disabled' : ''}}" hover-class="press" bindtap="submit">
+          {{submitting ? '正在提交…' : '提交订单 · ' + totalText}}
+        </button>
+        <text class="pay-note">提交后请在 15 分钟内完成支付，超时自动取消并释放时段与库存。演示支付不会产生真实扣款。</text>
+      </view>
+    </view>
+    <view class="safe-bottom"></view>
+  </view>
+</view>

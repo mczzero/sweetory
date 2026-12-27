@@ -1,0 +1,18 @@
+.fav-page {
+  padding: 8rpx 0 44rpx;
+}
+
+.fav-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+}
+
+.fav-cell {
+  width: calc(50% - 10rpx);
+}
+
+.fav-skeleton {
+  height: 470rpx;
+  border-radius: 30rpx;
+}

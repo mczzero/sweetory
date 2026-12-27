@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sweetory.catalog.mapper.DessertMapper">
+    <sql id="dessertColumns">
+        d.id, d.category_id, c.name AS category_name, d.name, d.english_name, d.subtitle, d.description,
+        d.price, d.original_price, d.image, d.tags, d.allergens, d.storage, d.shelf_life, d.stock, d.sales,
+        d.featured, d.status, d.sort_order, d.rating_sum, d.rating_count, d.created_at, d.updated_at
+    </sql>
+
+    <sql id="whereClause">
+        <where>
+            <if test="q.categoryId != null">
+                AND d.category_id = #{q.categoryId}
+            </if>
+            <if test="q.status != null">
+                AND d.status = #{q.status}
+            </if>
+            <if test="q.featured != null">
+                AND d.featured = #{q.featured}
+            </if>
+            <if test="q.keyword != null and q.keyword != ''">
+                AND (LOWER(d.name) LIKE LOWER(CONCAT('%', #{q.keyword}, '%'))
+                  OR LOWER(d.english_name) LIKE LOWER(CONCAT('%', #{q.keyword}, '%'))
+                  OR LOWER(d.subtitle) LIKE LOWER(CONCAT('%', #{q.keyword}, '%'))
+                  OR LOWER(d.tags) LIKE LOWER(CONCAT('%', #{q.keyword}, '%')))
+            </if>
+        </where>
+    </sql>
+
+    <select id="findPage" resultType="com.sweetory.catalog.entity.Dessert">
+        SELECT <include refid="dessertColumns"/>
+        FROM dessert d LEFT JOIN category c ON c.id = d.category_id
+        <include refid="whereClause"/>
+        <choose>
+            <when test="q.sort == 'priceAsc'">ORDER BY d.price ASC, d.id ASC</when>
+            <when test="q.sort == 'priceDesc'">ORDER BY d.price DESC, d.id ASC</when>
+            <when test="q.sort == 'sales'">ORDER BY d.sales DESC, d.id ASC</when>
+            <when test="q.sort == 'rating'">ORDER BY CASE WHEN d.rating_count > 0 THEN d.rating_sum * 1.0 / d.rating_count ELSE 0 END DESC, d.sales DESC, d.id ASC</when>
+            <otherwise>ORDER BY d.featured DESC, d.sort_order ASC, d.id ASC</otherwise>
+        </choose>
+        LIMIT #{q.size} OFFSET #{q.offset}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM dessert d
+        <include refid="whereClause"/>
+    </select>
+
+    <select id="findPublicById" resultType="com.sweetory.catalog.entity.Dessert">
+        SELECT <include refid="dessertColumns"/>
+        FROM dessert d LEFT JOIN category c ON c.id = d.category_id
+        WHERE d.id = #{id} AND d.status = 1
+    </select>
+
+    <select id="findById" resultType="com.sweetory.catalog.entity.Dessert">
+        SELECT <include refid="dessertColumns"/>
+        FROM dessert d LEFT JOIN category c ON c.id = d.category_id
+        WHERE d.id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO dessert (category_id, name, english_name, subtitle, description, price, original_price, image,
+                             tags, allergens, storage, shelf_life, stock, sales, featured, status, sort_order, rating_sum, rating_count)
+        VALUES (#{categoryId}, #{name}, #{englishName}, #{subtitle}, #{description}, #{price}, #{originalPrice}, #{image},
+                #{tags}, #{allergens}, #{storage}, #{shelfLife}, #{stock}, 0, #{featured}, #{status}, #{sortOrder}, 0, 0)
+    </insert>
+
+    <update id="update">
+        UPDATE dessert
+        SET category_id = #{categoryId}, name = #{name}, english_name = #{englishName}, subtitle = #{subtitle},
+            description = #{description}, price = #{price}, original_price = #{originalPrice}, image = #{image},
+            tags = #{tags}, allergens = #{allergens}, storage = #{storage}, shelf_life = #{shelfLife}, stock = #{stock},
+            featured = #{featured}, status = #{status}, sort_order = #{sortOrder}, updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE dessert SET status = #{status}, updated_at = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+    <update id="updateFeatured">
+        UPDATE dessert SET featured = #{featured}, updated_at = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+    <update id="deductStock">
+        UPDATE dessert SET stock = stock - #{quantity}, updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id} AND status = 1 AND stock &gt;= #{quantity}
+    </update>
+
+    <update id="restoreStock">
+        UPDATE dessert SET stock = stock + #{quantity}, updated_at = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+    <update id="addRating">
+        UPDATE dessert SET rating_sum = rating_sum + #{rating}, rating_count = rating_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="addSales">
+        UPDATE dessert SET sales = sales + #{quantity} WHERE id = #{id}
+    </update>
+</mapper>

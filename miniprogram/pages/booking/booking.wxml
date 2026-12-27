@@ -1,0 +1,129 @@
+<view class="booking-page">
+  <view class="container">
+    <view class="page-head">
+      <view class="eyebrow">RESERVE A TABLE · 预约到店</view>
+      <view class="page-title"><text>为今天，</text><text class="title-wine">留一个位置。</text></view>
+      <text class="page-desc">想坐下来慢慢吃，还是按时来带走？先选好门店、日期与时段，剩下的甜，交给我们准备。</text>
+    </view>
+
+    <view wx:if="{{loading}}" class="loading-wrap">
+      <view class="skeleton booking-skeleton"></view>
+      <view class="skeleton booking-skeleton small"></view>
+    </view>
+
+    <view wx:elif="{{error}}" class="empty">
+      <view class="empty-icon">约</view>
+      <view class="empty-title">预约簿暂时打不开</view>
+      <text class="empty-desc">{{error}}</text>
+      <button class="btn btn-primary" bindtap="init">再试一次</button>
+    </view>
+
+    <view wx:else class="picker card">
+      <!-- 01 门店 -->
+      <view class="picker-section">
+        <view class="picker-heading"><text class="step-no">01</text><view><text class="picker-title serif">选择门店</text><text class="picker-desc">挑一家离你近、或想坐坐的小店</text></view></view>
+        <view class="store-list">
+          <view
+            wx:for="{{stores}}"
+            wx:key="id"
+            class="store-option {{storeId === item.id ? 'active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="chooseStore"
+          >
+            <view class="store-main">
+              <text class="store-name serif">{{item.shortName}}</text>
+              <text class="store-meta">{{item.district}} · {{item.hours}}</text>
+              <text class="store-tags">{{item.tags}}</text>
+            </view>
+            <view class="store-check">✓</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 02 日期 -->
+      <view class="picker-section">
+        <view class="picker-heading"><text class="step-no">02</text><view><text class="picker-title serif">哪一天来</text><text class="picker-desc">开放未来 8 天的预约</text></view></view>
+        <scroll-view scroll-x class="date-scroll" enable-flex="true" show-scrollbar="{{false}}">
+          <view class="date-row">
+            <view
+              wx:for="{{dateList}}"
+              wx:key="date"
+              class="date-option {{date === item.date ? 'active' : ''}}"
+              data-date="{{item.date}}"
+              bindtap="chooseDate"
+            >
+              <text class="date-main">{{item.main}}</text>
+              <text class="date-sub">{{item.sub}}</text>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- 03 方式 -->
+      <view class="picker-section">
+        <view class="picker-heading"><text class="step-no">03</text><view><text class="picker-title serif">怎么享用</text><text class="picker-desc">自取、堂食或送到家，都可以</text></view></view>
+        <view class="mode-list">
+          <view
+            wx:for="{{modes}}"
+            wx:key="value"
+            class="mode-option {{mode === item.value ? 'active' : ''}}"
+            data-mode="{{item.value}}"
+            bindtap="chooseMode"
+          >
+            <view class="mode-copy"><text class="mode-label">{{item.label}}</text><text class="mode-desc">{{item.desc}}</text></view>
+            <view class="mode-radio">✓</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 04 时段 -->
+      <view class="picker-section last">
+        <view class="picker-heading"><text class="step-no">04</text><view><text class="picker-title serif">选一个刚好的时间</text><text class="picker-desc">每个时段名额有限，约满即止</text></view></view>
+
+        <view wx:if="{{loadingSlots}}" class="slot-grid">
+          <view class="skeleton slot-skeleton" wx:for="{{[1,2,3,4,5,6]}}" wx:key="*this"></view>
+        </view>
+        <view wx:elif="{{slotError}}" class="slot-empty">
+          <text>{{slotError}}</text>
+          <button class="btn btn-outline btn-sm" bindtap="refreshSlots">重新查询</button>
+        </view>
+        <view wx:elif="{{slots.length === 0}}" class="slot-empty">
+          <text>这一天的时段已经约满或打烊啦，换个日期再看看吧。</text>
+          <button wx:if="{{canGoTomorrow}}" class="btn btn-soft btn-sm" bindtap="goTomorrow">看看明天</button>
+        </view>
+        <view wx:else class="slot-grid">
+          <view
+            wx:for="{{slots}}"
+            wx:key="id"
+            class="slot-option {{selectedSlotId === item.id ? 'active' : ''}} {{item.available ? '' : 'disabled'}}"
+            data-id="{{item.id}}"
+            bindtap="chooseSlot"
+          >
+            <text class="slot-time">{{item.label}}</text>
+            <text class="slot-remain">{{item.remainText}}</text>
+            <text wx:if="{{selectedSlotId === item.id}}" class="slot-check">✓</text>
+          </view>
+        </view>
+        <text class="slot-tip">到店享用每个时段最多 3 桌；请按预约时段到店，我们为你保留 15 分钟。</text>
+      </view>
+    </view>
+
+    <view wx:if="{{!loading && !error}}" class="summary-bar {{selectedSlotId ? 'ready' : ''}}">
+      <view class="summary-copy">
+        <text class="summary-label">我的预约</text>
+        <text wx:if="{{selectedSlotId}}" class="summary-main">{{storeName}} · {{dateText}} · {{selectedSlotLabel}}</text>
+        <text wx:else class="summary-main empty">还没有选好时段，在上面挑一个刚好的时间吧。</text>
+      </view>
+      <button class="btn btn-primary btn-lg btn-block {{selectedSlotId ? '' : 'btn-disabled'}}" hover-class="press" bindtap="confirm">
+        {{fromCheckout ? '保存这个时段' : '选好时段，去挑甜点'}} <text class="btn-arrow">→</text>
+      </button>
+    </view>
+
+    <view wx:if="{{!loading && !error}}" class="booking-tips">
+      <text class="tips-title serif">预约小贴士</text>
+      <text class="tips-line">· 请按预约时段到店，我们为你保留 15 分钟。</text>
+      <text class="tips-line">· 到店享用每时段 3 桌，2–8 人建议提前预约。</text>
+      <text class="tips-line">· 同城配送满 ¥88 免配送费，未满收取 ¥6。</text>
+    </view>
+  </view>
+</view>

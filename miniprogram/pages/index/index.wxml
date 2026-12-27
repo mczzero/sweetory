@@ -1,0 +1,148 @@
+<view class="home">
+  <!-- Hero -->
+  <view class="hero">
+    <view class="hero-copy fade-up">
+      <view class="eyebrow no-rule">HANDMADE WITH LOVE · 杭州</view>
+      <view class="hero-title serif">
+        <text>把今天，</text>
+        <text class="hero-wine">过甜一点。</text>
+      </view>
+      <text class="hero-lead">每日现做的手作甜点，留一段刚好的时间给你。选一份喜欢的甜，到店慢慢享用，或按时带走。</text>
+      <view class="hero-actions">
+        <button class="btn btn-primary" hover-class="press" bindtap="goBooking">预约到店<text class="btn-arrow">→</text></button>
+        <view class="hero-link" bindtap="goMenu">先逛逛菜单 <text>→</text></view>
+      </view>
+      <view class="hero-trust">
+        <view class="trust-avatars"><text>林</text><text>苏</text><text>禾</text></view>
+        <view class="trust-copy">
+          <text class="trust-main">★★★★★ 来自认真吃过的人</text>
+          <text class="trust-sub">真实甜友评价 · 每一份都用心做</text>
+        </view>
+      </view>
+    </view>
+    <view class="hero-visual">
+      <image class="hero-img" src="/assets/images/hero.jpg" mode="aspectFill"></image>
+      <view class="hero-seal"><text class="seal-main serif">甜</text><text class="seal-sub">手作</text></view>
+      <view class="hero-spot" bindtap="goDetail" data-id="101" hover-class="press">
+        <text class="spot-label">本周主理人推荐</text>
+        <text class="spot-name serif">黑莓花园奶油蛋糕</text>
+        <view class="spot-bottom"><text>6 寸 · 约 2–4 人分享</text><text class="spot-arrow">↗</text></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Promise strip -->
+  <view class="promise-band">
+    <view class="promise-item" wx:for="{{promises}}" wx:key="title">
+      <view class="promise-icon serif">{{item.glyph}}</view>
+      <view class="promise-copy"><text class="promise-title">{{item.title}}</text><text class="promise-desc">{{item.desc}}</text></view>
+    </view>
+  </view>
+
+  <!-- Today's picks -->
+  <view class="section picks-section">
+    <view class="section-head">
+      <view>
+        <view class="eyebrow">TODAY'S PICKS</view>
+        <view class="section-title">今日甜选</view>
+        <text class="section-note">让主理人先替你尝一口，新鲜出炉，也适合第一次来的你。</text>
+      </view>
+      <view class="section-more" bindtap="goMenu">完整菜单 ›</view>
+    </view>
+    <view wx:if="{{error}}" class="error-card card">
+      <text>{{error}}</text>
+      <button class="btn btn-outline btn-sm" bindtap="retry">重新加载</button>
+    </view>
+    <view wx:elif="{{loading}}" class="picks-grid">
+      <view class="pick-skeleton" wx:for="{{[1,2,3,4]}}" wx:key="*this">
+        <view class="skeleton sk-img"></view>
+        <view class="skeleton sk-line"></view>
+        <view class="skeleton sk-line short"></view>
+      </view>
+    </view>
+    <view wx:else class="picks-grid">
+      <view class="picks-cell" wx:for="{{featured}}" wx:key="id">
+        <dessert-card item="{{item}}" bind:add="onAdd"></dessert-card>
+      </view>
+    </view>
+  </view>
+
+  <!-- Categories -->
+  <view class="section cat-section">
+    <view class="section-head cat-head">
+      <view>
+        <view class="eyebrow">BY MOOD</view>
+        <view class="section-title">按心情，选一份甜</view>
+      </view>
+      <view class="section-more" bindtap="goMenu">全部 ›</view>
+    </view>
+    <scroll-view scroll-x class="cat-scroll" enable-flex="true" show-scrollbar="{{false}}">
+      <view class="cat-row">
+        <view class="cat-tile" wx:for="{{categoryList}}" wx:key="id" bindtap="goCategory" data-id="{{item.id}}" hover-class="press">
+          <image class="cat-img" src="{{item.imageUrl}}" mode="aspectFill" lazy-load="true"></image>
+          <view class="cat-shade"></view>
+          <text class="cat-no">{{item.indexText}}</text>
+          <view class="cat-copy">
+            <text class="cat-en">{{item.enName}}</text>
+            <text class="cat-name serif">{{item.name}}</text>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- Reservation callout -->
+  <view class="reserve-card">
+    <view class="eyebrow light">RESERVE A SWEET MOMENT</view>
+    <view class="reserve-title serif">给今天，<text>留一个靠窗的位置。</text></view>
+    <text class="reserve-desc">好甜点值得慢慢吃。选一个喜欢的门店与时段，提前告诉我们你想来；剩下的，就交给阳光、茶香和刚出炉的甜点。</text>
+    <view class="reserve-steps">
+      <view class="reserve-step" wx:for="{{reserveSteps}}" wx:key="no">
+        <text class="reserve-no">{{item.no}}</text>
+        <view><text class="reserve-step-title">{{item.title}}</text><text class="reserve-step-desc">{{item.desc}}</text></view>
+      </view>
+    </view>
+    <image class="reserve-img" src="/assets/images/booking.jpg" mode="aspectFill" lazy-load="true"></image>
+    <view class="reserve-store">
+      <text class="reserve-store-label">欢迎来坐坐</text>
+      <text class="reserve-store-name serif">甜序 · 云栖店</text>
+      <text class="reserve-store-addr">杭州市西湖区云栖路 18 号 · 栖云里 1F</text>
+      <text class="reserve-store-hours">10:00 – 21:00 · 临窗座位</text>
+    </view>
+    <button class="btn btn-cream btn-block" hover-class="press" bindtap="goBooking">预约到店<text class="btn-arrow">→</text></button>
+  </view>
+
+  <!-- Story -->
+  <view class="section story-section">
+    <view class="story-visual">
+      <image class="story-img" src="/assets/images/story.jpg" mode="aspectFill" lazy-load="true"></image>
+      <view class="story-stamp"><text>甜序手记</text><text class="serif">慢慢来，比较甜。</text></view>
+    </view>
+    <view class="eyebrow">OUR LITTLE STORY</view>
+    <view class="story-title serif">我们相信，<text>甜点不只是甜。</text></view>
+    <text class="story-lead">它是忙碌间隙里的一次深呼吸，是见面时不用多说的一句“我带了蛋糕”，也是一个人认真对待自己的小小证明。</text>
+    <text class="story-text">所以我们在甜序坚持每日现做，挑选当季鲜果，把奶油打得轻一点、糖放得克制一点。三家小店，十五款日常甜点，只希望每一口都新鲜、真诚。</text>
+    <view class="story-stats">
+      <view><text class="story-num price">03</text><text class="story-stat-label">家城市小店</text></view>
+      <view><text class="story-num price">15</text><text class="story-stat-label">款日常甜点</text></view>
+      <view><text class="story-num serif">每日</text><text class="story-stat-label">新鲜手作</text></view>
+    </view>
+  </view>
+
+  <!-- Reviews -->
+  <view class="section review-section" wx:if="{{reviews.length}}">
+    <view class="eyebrow">FROM OUR TABLE</view>
+    <view class="section-title">甜友的真心话</view>
+    <view class="mini-review card" wx:for="{{reviews}}" wx:key="id">
+      <view class="review-top"><text class="review-stars">{{item.ratingText}}</text><text class="review-date">{{item.dateText}}</text></view>
+      <text class="review-content serif">{{item.content}}</text>
+      <view class="review-meta"><text class="review-user">{{item.userName}}</text><text class="review-product">· {{item.productSummary}}</text></view>
+    </view>
+  </view>
+
+  <view class="home-foot">
+    <view class="foot-mark serif">甜序</view>
+    <text>把日子，过甜一点。</text>
+    <text class="foot-sub">SWEETORY · HANDMADE IN HANGZHOU</text>
+  </view>
+</view>

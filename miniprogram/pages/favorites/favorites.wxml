@@ -1,0 +1,43 @@
+<view class="fav-page">
+  <view class="container">
+    <view class="page-head">
+      <view class="eyebrow">SAVED FOR LATER</view>
+      <view class="page-title">我的收藏</view>
+      <text class="page-desc">那些让你多看了一眼的甜点，都在这里等你。</text>
+    </view>
+
+    <view wx:if="{{!loggedIn}}" class="empty card">
+      <view class="empty-icon">心</view>
+      <view class="empty-title">登录后查看心动收藏</view>
+      <text class="empty-desc">在甜点详情页点一下爱心，把喜欢留在这里。</text>
+      <button class="btn btn-primary" bindtap="goLogin">去登录</button>
+    </view>
+
+    <view wx:elif="{{loading}}" class="fav-grid">
+      <view class="fav-cell" wx:for="{{[1,2,3,4]}}" wx:key="*this">
+        <view class="skeleton fav-skeleton"></view>
+      </view>
+    </view>
+
+    <view wx:elif="{{error}}" class="empty card">
+      <view class="empty-icon">心</view>
+      <view class="empty-title">收藏列表暂时没有打开</view>
+      <text class="empty-desc">{{error}}</text>
+      <button class="btn btn-primary" bindtap="load">重新加载</button>
+    </view>
+
+    <view wx:elif="{{rows.length === 0}}" class="empty card">
+      <view class="empty-icon">心</view>
+      <view class="empty-title">还没有收藏的甜点</view>
+      <text class="empty-desc">逛逛菜单，遇到心动的甜点就点一下爱心吧。</text>
+      <button class="btn btn-primary" bindtap="goMenu">去发现心动的甜</button>
+    </view>
+
+    <view wx:else class="fav-grid">
+      <view class="fav-cell" wx:for="{{rows}}" wx:key="id">
+        <dessert-card item="{{item}}" bind:add="onAdd"></dessert-card>
+      </view>
+    </view>
+    <view class="safe-bottom"></view>
+  </view>
+</view>

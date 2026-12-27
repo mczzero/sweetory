@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sweetory.booking.mapper.SlotReservationMapper">
+    <sql id="columns">id, order_no, slot_id, store_id, slot_date, slot_mode AS mode, start_time, end_time, units, status, created_at, updated_at</sql>
+
+    <select id="findByOrderNo" resultType="com.sweetory.booking.entity.SlotReservation">
+        SELECT <include refid="columns"/> FROM slot_reservation WHERE order_no = #{orderNo}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO slot_reservation (order_no, slot_id, store_id, slot_date, slot_mode, start_time, end_time, units, status)
+        VALUES (#{orderNo}, #{slotId}, #{storeId}, #{slotDate}, #{mode}, #{startTime}, #{endTime}, #{units}, 'LOCKED')
+    </insert>
+
+    <update id="markReleased">
+        UPDATE slot_reservation SET status = 'RELEASED', updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id} AND status = 'LOCKED'
+    </update>
+</mapper>

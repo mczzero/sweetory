@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sweetory.trade.mapper.OrderItemMapper">
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO order_item (order_id, product_id, product_name, product_subtitle, image, price, quantity, subtotal, category_name)
+        VALUES (#{orderId}, #{productId}, #{productName}, #{productSubtitle}, #{image}, #{price}, #{quantity}, #{subtotal}, #{categoryName})
+    </insert>
+
+    <select id="findByOrderId" resultType="com.sweetory.trade.entity.OrderItem">
+        SELECT id, order_id, product_id, product_name, product_subtitle, image, price, quantity, subtotal, category_name
+        FROM order_item WHERE order_id = #{orderId} ORDER BY id ASC
+    </select>
+</mapper>

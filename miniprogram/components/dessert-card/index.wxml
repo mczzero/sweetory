@@ -1,0 +1,23 @@
+<view class="dcard" bindtap="onTapCard" hover-class="dcard-hover" hover-stay-time="80">
+  <view class="dmedia">
+    <image class="dimg" src="{{item.imageUrl}}" mode="aspectFill" lazy-load="true"></image>
+    <text wx:if="{{item.tagText && !item.soldOut}}" class="dtag">{{item.tagText}}</text>
+    <view wx:if="{{item.soldOut}}" class="dsold"><text>今日售罄</text></view>
+    <view wx:else class="dadd" catchtap="onAdd" hover-class="dadd-hover">＋</view>
+  </view>
+  <view class="dbody">
+    <view class="dmeta">
+      <text class="dcat">{{item.categoryName}}</text>
+      <text class="drating">★ {{item.ratingText}}</text>
+    </view>
+    <text class="dname serif">{{item.name}}</text>
+    <text class="dsub">{{item.subtitle}}</text>
+    <view class="dfoot">
+      <view class="dprice">
+        <text class="price">{{item.priceText}}</text>
+        <text wx:if="{{item.hasOriginal}}" class="dorig">{{item.originalPriceText}}</text>
+      </view>
+      <text class="dmore">›</text>
+    </view>
+  </view>
+</view>

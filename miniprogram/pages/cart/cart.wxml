@@ -1,0 +1,82 @@
+<view class="cart-page">
+  <view class="container">
+    <view class="page-head">
+      <view class="eyebrow">YOUR SWEET BAG</view>
+      <view class="page-title">你的甜蜜清单<text wx:if="{{totalCount > 0}}" class="title-count">（{{totalCount}}）</text></view>
+      <text class="page-desc">慢慢挑，确认想吃的甜，再去选一个刚好的时间。</text>
+    </view>
+
+    <view wx:if="{{!loggedIn}}" class="empty card">
+      <view class="empty-icon">袋</view>
+      <view class="empty-title">先登录，再把甜蜜装进购物袋</view>
+      <text class="empty-desc">登录后可以保存购物袋、收藏甜点与预约记录。</text>
+      <button class="btn btn-primary" bindtap="goLogin">去登录</button>
+    </view>
+
+    <view wx:elif="{{loading}}" class="loading-list">
+      <view class="skeleton cart-skeleton"></view>
+      <view class="skeleton cart-skeleton"></view>
+    </view>
+
+    <view wx:elif="{{error}}" class="error-card card">
+      <text>{{error}}</text>
+      <button class="btn btn-outline btn-sm" bindtap="load">重新加载</button>
+    </view>
+
+    <view wx:elif="{{items.length === 0}}" class="empty card">
+      <view class="empty-icon">袋</view>
+      <view class="empty-title">购物袋还是空的</view>
+      <text class="empty-desc">今天的甜点刚刚出炉，去菜单里挑一份喜欢的，把甜蜜装进来。</text>
+      <button class="btn btn-primary" bindtap="goMenu">去逛甜点菜单</button>
+    </view>
+
+    <view wx:else class="cart-content">
+      <view class="select-row">
+        <view class="select-all" bindtap="toggleAll">
+          <view class="check-circle {{allSelected ? 'checked' : ''}}">✓</view>
+          <text>全选可预约的甜点</text>
+        </view>
+        <text class="select-count">已选 {{selectedCount}} 件</text>
+      </view>
+
+      <view class="cart-list">
+        <view class="cart-item card {{!item.available ? 'unavailable' : ''}}" wx:for="{{items}}" wx:key="productId">
+          <view class="check-circle item-check {{item.selected === 1 && item.available ? 'checked' : ''}}" data-id="{{item.productId}}" bindtap="toggleItem">✓</view>
+          <image class="cart-thumb" src="{{item.imageUrl}}" mode="aspectFill" data-id="{{item.productId}}" bindtap="goDetail"></image>
+          <view class="cart-info">
+            <text class="cart-cat">{{item.categoryName}}</text>
+            <text class="cart-name serif" data-id="{{item.productId}}" bindtap="goDetail">{{item.name}}</text>
+            <text class="cart-sub">{{item.subtitle}}</text>
+            <text wx:if="{{!item.available}}" class="cart-warning">{{item.availableText}}</text>
+            <view class="cart-bottom">
+              <text class="cart-price price">{{item.priceText}}</text>
+              <view class="cart-controls">
+                <view class="stepper cart-stepper">
+                  <view class="stepper-btn" data-id="{{item.productId}}" data-delta="-1" bindtap="changeQty">−</view>
+                  <text class="stepper-num">{{item.quantity}}</text>
+                  <view class="stepper-btn" data-id="{{item.productId}}" data-delta="1" bindtap="changeQty">＋</view>
+                </view>
+                <text class="cart-remove" data-id="{{item.productId}}" bindtap="confirmRemove">移除</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="cart-note">同城配送满 ¥88 免配送费；到店自取与堂食预约不收配送费。</view>
+    </view>
+  </view>
+
+  <view wx:if="{{loggedIn && !loading && !error && items.length > 0}}" class="cart-bar">
+    <view class="cart-bar-inner">
+      <view class="select-all bar-all" bindtap="toggleAll">
+        <view class="check-circle {{allSelected ? 'checked' : ''}}">✓</view>
+        <text>全选</text>
+      </view>
+      <view class="bar-total">
+        <text class="bar-total-label">合计</text>
+        <text class="bar-total-price price">{{selectedAmountText}}</text>
+      </view>
+      <button class="btn btn-primary bar-btn {{selectedCount <= 0 ? 'btn-disabled' : ''}}" hover-class="press" bindtap="goCheckout">去确认预约 →</button>
+    </view>
+  </view>
+</view>

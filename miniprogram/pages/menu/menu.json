@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "甜点菜单",
+  "usingComponents": {
+    "dessert-card": "/components/dessert-card/index"
+  }
+}

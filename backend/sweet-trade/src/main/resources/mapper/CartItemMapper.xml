@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sweetory.trade.mapper.CartItemMapper">
+    <sql id="columns">id, user_id, product_id, quantity, selected, created_at, updated_at</sql>
+
+    <select id="findByUserId" resultType="com.sweetory.trade.entity.CartItem">
+        SELECT <include refid="columns"/> FROM cart_item WHERE user_id = #{userId} ORDER BY id ASC
+    </select>
+
+    <select id="findByUserAndProduct" resultType="com.sweetory.trade.entity.CartItem">
+        SELECT <include refid="columns"/> FROM cart_item WHERE user_id = #{userId} AND product_id = #{productId}
+    </select>
+
+    <select id="findById" resultType="com.sweetory.trade.entity.CartItem">
+        SELECT <include refid="columns"/> FROM cart_item WHERE id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO cart_item (user_id, product_id, quantity, selected) VALUES (#{userId}, #{productId}, #{quantity}, #{selected})
+    </insert>
+
+    <update id="update">
+        UPDATE cart_item SET quantity = #{quantity}, selected = #{selected}, updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM cart_item WHERE id = #{id} AND user_id = #{userId}
+    </delete>
+
+    <update id="selectAll">
+        UPDATE cart_item SET selected = #{selected}, updated_at = CURRENT_TIMESTAMP WHERE user_id = #{userId}
+    </update>
+
+    <delete id="deleteSelected">
+        DELETE FROM cart_item WHERE user_id = #{userId} AND selected = 1
+    </delete>
+</mapper>

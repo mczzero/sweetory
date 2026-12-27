@@ -1,0 +1,100 @@
+<view class="detail-page">
+  <view wx:if="{{loading}}" class="container">
+    <view class="skeleton d-img-skeleton"></view>
+    <view class="skeleton d-line title"></view>
+    <view class="skeleton d-line sub"></view>
+    <view class="skeleton d-line"></view>
+    <view class="skeleton d-line short"></view>
+  </view>
+
+  <view wx:elif="{{error || !item}}" class="empty">
+    <view class="empty-icon">甜</view>
+    <view class="empty-title">这份甜暂时没有端上来</view>
+    <text class="empty-desc">{{error || '它可能已经下架，去看看菜单上的其他心动选择吧。'}}</text>
+    <button class="btn btn-primary" bindtap="goMenu">去逛甜点菜单</button>
+  </view>
+
+  <view wx:else class="container">
+    <view class="d-media">
+      <image class="d-img" src="{{item.imageUrl}}" mode="aspectFill"></image>
+      <text wx:if="{{item.tagText}}" class="d-tag">{{item.tagText}}</text>
+      <view wx:if="{{item.soldOut}}" class="d-soldout"><text>今日售罄</text></view>
+    </view>
+
+    <view class="d-main">
+      <view class="d-cat-line">
+        <text class="d-cat">{{item.categoryName}}</text>
+        <text class="d-en">{{item.englishName}}</text>
+      </view>
+      <view class="d-name serif">{{item.name}}</view>
+      <text class="d-sub">{{item.subtitle}}</text>
+      <view class="d-rate">
+        <text class="d-stars">★★★★★</text>
+        <text class="d-score">{{item.ratingText}}</text>
+        <text class="d-sep">·</text>
+        <text>{{item.ratingCount}} 条真实评价</text>
+        <text class="d-sep">·</text>
+        <text>已售 {{item.sales}}</text>
+      </view>
+      <text class="d-desc">{{item.description}}</text>
+      <view class="d-tags" wx:if="{{item.tagsArray.length}}">
+        <text class="pill wine" wx:for="{{item.tagsArray}}" wx:key="*this">{{item}}</text>
+      </view>
+    </view>
+
+    <view class="d-price-row">
+      <view class="d-price-wrap">
+        <text class="d-price price">{{item.priceText}}</text>
+        <text wx:if="{{item.hasOriginal}}" class="d-original">{{item.originalPriceText}}</text>
+      </view>
+      <text class="d-stock {{item.soldOut ? 'out' : ''}}">{{item.stockText}}</text>
+    </view>
+
+    <view class="d-buy">
+      <view class="d-quantity">
+        <view class="d-qbtn {{quantity <= 1 ? 'disabled' : ''}}" bindtap="decrease">−</view>
+        <text class="d-qnum price">{{quantity}}</text>
+        <view class="d-qbtn {{quantity >= maxQuantity || item.soldOut ? 'disabled' : ''}}" bindtap="increase">＋</view>
+      </view>
+      <button class="btn btn-primary d-add {{adding || item.soldOut ? 'btn-disabled' : ''}}" hover-class="press" bindtap="addToCart">{{item.soldOut ? '今日售罄' : (adding ? '正在加入…' : '加入购物袋')}}</button>
+      <view class="d-fav {{fav ? 'active' : ''}}" bindtap="toggleFavorite"><text>{{fav ? '♥' : '♡'}}</text></view>
+    </view>
+
+    <view class="d-gocart" bindtap="goCart">去购物袋看看 <text>→</text></view>
+
+    <view class="d-specs">
+      <view class="d-spec" wx:for="{{specs}}" wx:key="label">
+        <text class="d-spec-label">{{item.label}}</text>
+        <text class="d-spec-value">{{item.value}}</text>
+      </view>
+    </view>
+
+    <view class="d-book" bindtap="goBooking" hover-class="press">
+      <view class="d-book-mark serif">约</view>
+      <view class="d-book-copy">
+        <text class="d-book-title">想坐下来慢慢吃？</text>
+        <text class="d-book-desc">提前预约到店时段，或选择自取与同城配送</text>
+      </view>
+      <text class="d-book-arrow">›</text>
+    </view>
+
+    <view class="d-reviews">
+      <view class="eyebrow">TASTING NOTES</view>
+      <view class="d-reviews-title serif">甜友品尝笔记</view>
+      <view wx:if="{{reviews.length}}">
+        <view class="d-review card" wx:for="{{reviews}}" wx:key="id">
+          <view class="d-review-top"><text class="d-review-stars">{{item.ratingText}}</text><text class="d-review-date">{{item.dateText}}</text></view>
+          <text class="d-review-content serif">{{item.content}}</text>
+          <view class="d-review-tags" wx:if="{{item.tagsArray.length}}">
+            <text class="pill" wx:for="{{item.tagsArray}}" wx:for-item="tag" wx:key="*this">{{tag}}</text>
+          </view>
+          <text class="d-review-user">{{item.userName}}</text>
+          <view wx:if="{{item.reply}}" class="d-reply"><text>甜序回复：</text><text>{{item.reply}}</text></view>
+        </view>
+      </view>
+      <view wx:else class="d-no-review">这份甜还没有评价，完成订单后等你来写第一条品尝笔记。</view>
+    </view>
+
+    <view class="safe-bottom"></view>
+  </view>
+</view>

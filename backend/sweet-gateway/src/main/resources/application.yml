@@ -1,0 +1,65 @@
+server:
+  port: 9100
+
+spring:
+  application:
+    name: sweet-gateway
+  data:
+    redis:
+      host: ${SWEET_REDIS_HOST:127.0.0.1}
+      port: ${SWEET_REDIS_PORT:6379}
+      password: ${SWEET_REDIS_PASSWORD:123456}
+      database: ${SWEET_REDIS_DATABASE:2}
+      timeout: 900ms
+      connect-timeout: 900ms
+      lettuce:
+        shutdown-timeout: 100ms
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 3000
+        response-timeout: 25s
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            allowCredentials: true
+      routes:
+        - id: sweet-auth
+          uri: ${SWEET_AUTH_URL:http://127.0.0.1:9101}
+          predicates:
+            - Path=/api/auth/**
+        - id: sweet-catalog
+          uri: ${SWEET_CATALOG_URL:http://127.0.0.1:9102}
+          predicates:
+            - Path=/api/catalog/**
+        - id: sweet-booking
+          uri: ${SWEET_BOOKING_URL:http://127.0.0.1:9103}
+          predicates:
+            - Path=/api/booking/**
+        - id: sweet-trade
+          uri: ${SWEET_TRADE_URL:http://127.0.0.1:9104}
+          predicates:
+            - Path=/api/trade/**
+
+app:
+  jwt:
+    secret: ${SWEET_JWT_SECRET:sweetory-demo-jwt-secret-key-change-before-production-2026}
+    ttl-seconds: ${SWEET_JWT_TTL:604800}
+    issuer: sweetory
+  redis:
+    enabled: ${SWEET_REDIS_ENABLED:true}
+    login-rate-limit: ${SWEET_LOGIN_RATE_LIMIT:40}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO

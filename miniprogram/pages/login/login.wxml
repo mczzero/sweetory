@@ -1,0 +1,50 @@
+<view class="auth-page">
+  <view class="auth-hero">
+    <view class="auth-ring ring-a"></view>
+    <view class="auth-ring ring-b"></view>
+    <view class="auth-brand"><text class="auth-brand-main serif">甜序</text><text class="auth-brand-en">SWEETORY</text></view>
+    <view class="auth-hero-copy">
+      <text class="auth-hero-en">A LITTLE SWEETER, EVERY DAY.</text>
+      <view class="auth-hero-title serif">把日子，<text>过甜一点。</text></view>
+      <text class="auth-hero-desc">一间认真做甜点的小店。每日现做，当季鲜果，和刚刚好的甜度。</text>
+    </view>
+  </view>
+
+  <view class="auth-sheet">
+    <view class="eyebrow">WELCOME BACK</view>
+    <view class="auth-title serif">欢迎回来，<text>今天想吃点什么？</text></view>
+    <text class="auth-desc">登录甜序，继续你的甜蜜预约。</text>
+
+    <view class="auth-form">
+      <view class="field">
+        <text class="field-label">账号</text>
+        <input class="input auth-input" value="{{username}}" data-field="username" maxlength="20" placeholder="请输入账号" placeholder-class="placeholder" bindinput="onInput" />
+      </view>
+      <view class="field">
+        <text class="field-label">密码</text>
+        <input class="input auth-input" value="{{password}}" password="{{true}}" data-field="password" maxlength="32" placeholder="请输入密码" placeholder-class="placeholder" bindinput="onInput" bindconfirm="submit" />
+      </view>
+      <view wx:if="{{error}}" class="auth-error">{{error}}</view>
+      <button class="btn btn-primary btn-lg btn-block {{loading ? 'btn-disabled' : ''}}" hover-class="press" bindtap="submit">{{loading ? '正在登录…' : '登录'}}</button>
+    </view>
+
+    <view class="demo-box">
+      <view class="demo-head"><text class="demo-title serif">演示账号</text><text class="demo-tip">密码均为 123456</text></view>
+      <view class="demo-row">
+        <view class="demo-option" data-type="customer" bindtap="fillDemo" hover-class="row-hover">
+          <view class="demo-avatar customer serif">客</view>
+          <view class="demo-copy"><text class="demo-name">顾客体验</text><text class="demo-account">customer</text></view>
+          <text class="demo-fill">填入 ›</text>
+        </view>
+        <view class="demo-option" data-type="admin" bindtap="fillDemo" hover-class="row-hover">
+          <view class="demo-avatar admin serif">主</view>
+          <view class="demo-copy"><text class="demo-name">管理员</text><text class="demo-account">admin</text></view>
+          <text class="demo-fill">填入 ›</text>
+        </view>
+      </view>
+      <text class="demo-note">管理后台请在电脑端浏览器访问，小程序端专注顾客点餐与预约体验。</text>
+    </view>
+
+    <view class="auth-switch">还没有账号？<text class="auth-link" bindtap="goRegister">注册成为甜友 ›</text></view>
+  </view>
+</view>

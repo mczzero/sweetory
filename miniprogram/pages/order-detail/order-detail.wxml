@@ -1,0 +1,138 @@
+<view class="od-page">
+  <view wx:if="{{loading}}" class="container">
+    <view class="skeleton od-sk-head"></view>
+    <view class="skeleton od-sk-banner"></view>
+    <view class="skeleton od-sk-card"></view>
+    <view class="skeleton od-sk-card small"></view>
+  </view>
+
+  <view wx:elif="{{error || !order}}" class="empty">
+    <view class="empty-icon">单</view>
+    <view class="empty-title">没有找到这笔预约</view>
+    <text class="empty-desc">{{error || '它可能不存在，或者不属于当前账号。'}}</text>
+    <button class="btn btn-primary" bindtap="goOrders">返回我的预约</button>
+  </view>
+
+  <view wx:else class="container">
+    <view class="od-head">
+      <view class="eyebrow">ORDER DETAIL · 预约详情</view>
+      <view class="od-title serif">{{statusLabel}}</view>
+      <view class="od-meta"><text>订单号 {{order.orderNo}}</text><text class="copy-btn" bindtap="copyOrderNo">复制</text></view>
+      <text class="od-date">{{createdAtText}} 下单</text>
+    </view>
+
+    <view class="status-banner tone-{{statusTone}}">
+      <view class="banner-glyph serif">{{bannerGlyph}}</view>
+      <view class="banner-copy"><text class="banner-title">{{bannerTitle}}</text><text class="banner-desc">{{bannerDesc}}</text></view>
+      <text wx:if="{{isPending}}" class="banner-countdown">{{countdownText}}</text>
+    </view>
+
+    <view wx:if="{{steps.length}}" class="steps card">
+      <view class="step {{item.state}}" wx:for="{{steps}}" wx:key="label">
+        <view class="step-dot">{{item.state === 'done' ? '✓' : item.no}}</view>
+        <text class="step-label">{{item.label}}</text>
+        <text class="step-time">{{item.time}}</text>
+      </view>
+    </view>
+
+    <view class="od-card card">
+      <view class="od-card-head"><text class="od-card-title serif">预约信息</text><text class="pill wine">{{modeLabel}}</text></view>
+      <view class="info-row">
+        <text class="info-label">门店</text>
+        <view class="info-copy"><text class="info-strong">{{order.storeName}}</text><text class="info-sub">{{order.storeAddress}}</text></view>
+      </view>
+      <view class="info-row">
+        <text class="info-label">预约时间</text>
+        <view class="info-copy"><text class="info-strong">{{appointmentDateText}} · {{order.slotLabel}}</text><text class="info-sub">{{modeDescText}}</text></view>
+      </view>
+      <view wx:if="{{order.fulfillment === 'DELIVERY'}}" class="info-row">
+        <text class="info-label">配送地址</text>
+        <view class="info-copy"><text class="info-strong">{{order.contactName}} · {{order.contactPhone}}</text><text class="info-sub">{{order.addressSnapshot}}</text></view>
+      </view>
+      <view wx:else class="info-row">
+        <text class="info-label">联系人</text>
+        <view class="info-copy"><text class="info-strong">{{order.contactName}}</text><text class="info-sub">{{order.contactPhone}}</text></view>
+      </view>
+      <view wx:if="{{order.remark}}" class="info-row">
+        <text class="info-label">给门店的话</text>
+        <view class="info-copy"><text class="remark-box">{{order.remark}}</text></view>
+      </view>
+    </view>
+
+    <view class="od-card card">
+      <view class="od-card-head"><text class="od-card-title serif">甜点清单</text><text class="count-note">共 {{itemsCount}} 件</text></view>
+      <view class="od-items">
+        <view class="od-item" wx:for="{{items}}" wx:key="id">
+          <image class="od-item-img" src="{{item.imageUrl}}" mode="aspectFill"></image>
+          <view class="od-item-copy"><text class="od-item-cat">{{item.categoryName}}</text><text class="od-item-name serif">{{item.productName}}</text><text class="od-item-sub">{{item.productSubtitle}}</text></view>
+          <view class="od-item-num"><text>{{item.priceText}} × {{item.quantity}}</text><text class="price">{{item.subtotalText}}</text></view>
+        </view>
+      </view>
+      <view class="amount-lines">
+        <view><text>甜点小计</text><text class="price">{{itemsAmountText}}</text></view>
+        <view><text>配送费</text><text class="price">{{deliveryFeeText}}</text></view>
+        <view class="grand"><text class="serif">实付金额</text><text class="price">{{payableAmountText}}</text></view>
+      </view>
+      <view class="pay-meta"><text>支付方式：{{payMethodText}}</text><text wx:if="{{order.paidAt}}">支付时间：{{paidAtText}}</text></view>
+    </view>
+
+    <view wx:if="{{reviewView}}" class="od-card card review-block">
+      <view class="od-card-head"><text class="od-card-title serif">我的品尝笔记</text><text class="pill gold">真实评价</text></view>
+      <view class="review-top"><text class="review-stars">{{reviewView.ratingText}}</text><text class="review-date">{{reviewView.createdAtText}}</text></view>
+      <text class="review-content serif">{{reviewView.content}}</text>
+      <view class="review-tags" wx:if="{{reviewView.tagsArray.length}}"><text class="pill" wx:for="{{reviewView.tagsArray}}" wx:key="*this">{{item}}</text></view>
+      <view wx:if="{{reviewView.reply}}" class="review-reply"><text class="reply-label">甜序回复</text><text>{{reviewView.reply}}</text></view>
+    </view>
+
+    <view wx:elif="{{canReview}}" class="od-card card review-block">
+      <view class="od-card-head"><text class="od-card-title serif">这次的味道怎么样？</text><text class="pill gold">真实评价</text></view>
+      <text class="review-tip">你的真实感受，会帮助其他甜友挑选，也让我们做得更好。</text>
+      <view class="rating-row">
+        <view wx:for="{{[1,2,3,4,5]}}" wx:key="*this" class="rating-star {{item <= rating ? 'active' : ''}}" data-value="{{item}}" bindtap="onRatingTap">★</view>
+        <text class="rating-word">{{ratingWords[rating]}}</text>
+      </view>
+      <view class="tag-picker">
+        <view wx:for="{{tagOptions}}" wx:key="*this" class="tag-option {{selectedTagsMap[item] ? 'active' : ''}}" data-tag="{{item}}" bindtap="onTagTap">{{item}}</view>
+      </view>
+      <textarea class="textarea review-textarea" value="{{reviewContent}}" maxlength="600" placeholder="写下甜点的味道、包装、门店体验……你的真实感受最重要。" placeholder-class="placeholder" bindinput="onReviewInput"></textarea>
+      <view class="review-foot"><text>{{reviewContent.length}} / 600</text><text>最多选择 4 个标签</text></view>
+      <button class="btn btn-primary btn-block {{submittingReview ? 'btn-disabled' : ''}}" hover-class="press" bindtap="submitReview">{{submittingReview ? '正在发布…' : '发布品尝笔记'}}</button>
+    </view>
+
+    <view class="od-card card">
+      <view class="od-card-head"><text class="od-card-title serif">甜蜜进度</text><text class="count-note">实时记录</text></view>
+      <view class="timeline">
+        <view class="log-row {{index === logs.length - 1 ? 'latest' : ''}}" wx:for="{{logs}}" wx:key="id">
+          <view class="log-dot"></view>
+          <view class="log-copy">
+            <view class="log-title-line"><text class="log-title">{{item.title}}</text><text class="log-time">{{item.createdAtText}}</text></view>
+            <text class="log-detail">{{item.detail}}</text>
+            <text class="log-operator">{{item.operator}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{isPending || isPaid || isReady}}" class="action-card">
+      <view wx:if="{{isPending}}">
+        <text class="action-title serif">等待你完成支付</text>
+        <text class="action-desc">预约时段与甜点已暂时保留，完成支付后门店才会开始准备。</text>
+        <button class="btn btn-primary btn-block" hover-class="press" bindtap="payNow">立即支付 {{payAmountText}}</button>
+        <button class="btn action-ghost btn-block" bindtap="cancelOrder">取消预约</button>
+      </view>
+      <view wx:elif="{{isPaid}}">
+        <text class="action-title serif">预约已确认</text>
+        <text class="action-desc">开始制作前，如果行程有变可以申请退款；开始制作后请联系门店。</text>
+        <button class="btn btn-cream btn-block" hover-class="press" bindtap="applyRefund">申请退款</button>
+      </view>
+      <view wx:else>
+        <text class="action-title serif">甜蜜已经备好啦</text>
+        <text class="action-desc">{{bannerDesc}}</text>
+        <button class="btn btn-primary btn-block" hover-class="press" bindtap="confirmComplete">确认完成</button>
+      </view>
+    </view>
+
+    <view class="help-card" bindtap="callStore"><text>需要帮助？致电 {{order.storePhone}}</text><text>›</text></view>
+    <view class="safe-bottom"></view>
+  </view>
+</view>

@@ -1,0 +1,82 @@
+<view class="menu-page">
+  <view class="container">
+    <view class="page-head">
+      <view class="eyebrow">THE MENU · 今日菜单</view>
+      <view class="page-title"><text>今天的甜，</text><text>都在这里。</text></view>
+      <text class="page-desc">十五款日常甜点，每日新鲜手作。挑一份当下想吃的，就是今天最好的决定。</text>
+    </view>
+
+    <view class="search-row">
+      <view class="search-box">
+        <text class="search-icon">⌕</text>
+        <input
+          class="search-input"
+          value="{{keyword}}"
+          placeholder="搜索甜点、口味，如：莓果、拿铁"
+          placeholder-class="placeholder"
+          confirm-type="search"
+          bindinput="onKeywordInput"
+          bindconfirm="onSearch"
+        />
+        <text wx:if="{{keyword}}" class="search-clear" bindtap="clearKeyword">×</text>
+      </view>
+      <view class="search-btn" bindtap="onSearch" hover-class="press">搜索</view>
+    </view>
+
+    <view class="tool-row">
+      <scroll-view scroll-x class="chip-scroll" enable-flex="true" show-scrollbar="{{false}}">
+        <view class="chip-row">
+          <view
+            wx:for="{{categories}}"
+            wx:key="id"
+            class="chip {{categoryId === item.id ? 'active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onCategoryTap"
+          >{{item.name}}</view>
+        </view>
+      </scroll-view>
+      <picker mode="selector" range="{{sortLabels}}" value="{{sortIndex}}" bindchange="onSortChange">
+        <view class="sort-picker"><text class="sort-label">排序</text><text>{{sortLabels[sortIndex]}} ▾</text></view>
+      </picker>
+    </view>
+
+    <view class="summary-row">
+      <text class="summary-text">{{summaryTitle}} 共 <text class="summary-count price">{{total}}</text> 款</text>
+      <text wx:if="{{hasFilter}}" class="reset-btn" bindtap="resetFilters">清除筛选</text>
+    </view>
+
+    <view wx:if="{{error}}" class="error-card card">
+      <text class="error-title serif">菜单暂时没有端上来</text>
+      <text class="error-desc">{{error}}</text>
+      <button class="btn btn-outline btn-sm" bindtap="loadDesserts">重新加载</button>
+    </view>
+
+    <view wx:elif="{{loading}}" class="menu-grid">
+      <view class="menu-cell" wx:for="{{[1,2,3,4,5,6]}}" wx:key="*this">
+        <view class="menu-skeleton">
+          <view class="skeleton ms-img"></view>
+          <view class="skeleton ms-line"></view>
+          <view class="skeleton ms-line short"></view>
+          <view class="skeleton ms-line tiny"></view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:elif="{{rows.length === 0}}" class="empty">
+      <view class="empty-icon">⌕</view>
+      <view class="empty-title">没有找到这款甜</view>
+      <text class="empty-desc">{{keyword ? '换一个关键词，或者看看完整菜单，也许会遇到另一份心动。' : '这个分类今天还没出炉，先看看其他甜点吧。'}}</text>
+      <button class="btn btn-primary" bindtap="resetFilters">查看完整菜单</button>
+    </view>
+
+    <view wx:else class="menu-grid">
+      <view class="menu-cell" wx:for="{{rows}}" wx:key="id">
+        <dessert-card item="{{item}}" bind:add="onAdd"></dessert-card>
+      </view>
+    </view>
+
+    <view wx:if="{{!loading && !error && rows.length}}" class="footnote">
+      <text>已经到底啦。菜单会随季节与当日食材微调，以门店实际供应为准。</text>
+    </view>
+  </view>
+</view>

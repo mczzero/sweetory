@@ -1,0 +1,230 @@
+.mine-page {
+  padding: 8rpx 0 44rpx;
+}
+
+.user-card {
+  position: relative;
+  padding: 32rpx 28rpx 0;
+  border-radius: 34rpx;
+  background: linear-gradient(135deg, #2b1a1e 0%, #4c2831 100%);
+  color: #fff6e9;
+  overflow: hidden;
+  box-shadow: 0 18rpx 38rpx rgba(48, 25, 26, 0.18);
+}
+
+.user-top {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+}
+
+.user-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 98rpx;
+  height: 98rpx;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1rpx solid rgba(255, 246, 233, 0.2);
+  background: rgba(255, 246, 233, 0.13);
+  font-size: 42rpx;
+  font-weight: 500;
+}
+
+.user-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5rpx;
+}
+
+.user-name {
+  font-size: 40rpx;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.user-account {
+  color: rgba(255, 246, 233, 0.5);
+  font-family: Georgia, "PingFang SC", sans-serif;
+  font-size: 21rpx;
+}
+
+.user-stats {
+  display: flex;
+  margin-top: 30rpx;
+  border-top: 1rpx solid rgba(255, 246, 233, 0.13);
+}
+
+.user-stats view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3rpx;
+  padding: 24rpx 4rpx 25rpx;
+}
+
+.stat-num {
+  color: #fff7ea;
+  font-size: 39rpx;
+  line-height: 1.25;
+}
+
+.stat-label {
+  color: rgba(255, 246, 233, 0.56);
+  font-size: 21rpx;
+}
+
+.guest-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 42rpx 30rpx 34rpx;
+  text-align: center;
+}
+
+.guest-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 112rpx;
+  height: 112rpx;
+  margin-bottom: 24rpx;
+  border-radius: 50%;
+  background: #f2e2e4;
+  color: #7c2d3e;
+  font-size: 44rpx;
+  font-weight: 600;
+}
+
+.guest-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  margin-bottom: 30rpx;
+}
+
+.guest-title {
+  font-size: 35rpx;
+  font-weight: 600;
+}
+
+.guest-desc {
+  color: #6f5c57;
+  font-size: 23rpx;
+  line-height: 1.75;
+}
+
+.menu-card {
+  margin-top: 24rpx;
+  padding: 8rpx 24rpx;
+}
+
+.menu-row {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid rgba(56, 34, 28, 0.09);
+}
+
+.menu-row:last-child {
+  border-bottom: 0;
+}
+
+.row-hover {
+  opacity: 0.78;
+}
+
+.menu-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68rpx;
+  height: 68rpx;
+  flex-shrink: 0;
+  border-radius: 50%;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 27rpx;
+  font-weight: 600;
+}
+
+.menu-icon.wine { background: #f2e2e4; color: #7c2d3e; }
+.menu-icon.rose { background: #f9e3e5; color: #a13d50; }
+.menu-icon.gold { background: #f4e8d7; color: #8d622f; }
+.menu-icon.sage { background: #e7ede1; color: #506149; }
+
+.menu-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3rpx;
+}
+
+.menu-title {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.menu-desc {
+  color: #9d8b84;
+  font-size: 21rpx;
+}
+
+.menu-arrow {
+  flex-shrink: 0;
+  color: #b2a29a;
+  font-size: 42rpx;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.info-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7rpx;
+  margin-top: 28rpx;
+  padding: 34rpx 24rpx;
+  border-radius: 30rpx;
+  border: 1rpx dashed rgba(56, 34, 28, 0.18);
+  text-align: center;
+}
+
+.info-title {
+  color: #7c2d3e;
+  font-size: 33rpx;
+  font-weight: 600;
+  letter-spacing: 3rpx;
+}
+
+.info-line {
+  color: #9d8b84;
+  font-size: 21rpx;
+  line-height: 1.7;
+}
+
+.info-slogan {
+  margin-top: 10rpx;
+  color: #2a1b1a;
+  font-size: 28rpx;
+  letter-spacing: 2rpx;
+}
+
+.logout-btn {
+  width: 280rpx;
+  height: 82rpx;
+  margin: 28rpx auto 0;
+  padding: 0 30rpx;
+  border: 1rpx solid rgba(124, 45, 62, 0.28);
+  border-radius: 999rpx;
+  background: transparent;
+  color: #7c2d3e;
+  font-size: 25rpx;
+  font-weight: 600;
+  line-height: 82rpx;
+}
