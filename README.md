@@ -2,9 +2,9 @@
 
 > 把今天，过甜一点。
 
-甜序是一个以「手作甜点点餐 + 到店预约」为主题的前后端分离全栈项目。它把工作区三个参考项目的技术栈重新组合为一套可运行的真实业务系统：**Spring Cloud Gateway 微服务架构 + SSM（Spring MVC + MyBatis XML）+ Redis + Vue 3 多端 Web + 原生微信小程序**。
+甜序是一个以「手作甜点点餐 + 到店预约」为主题的前后端分离全栈项目。它是一个可运行的真实业务系统：**Spring Cloud Gateway 微服务架构 + SSM（Spring MVC + MyBatis XML）+ Redis + Vue 3 多端 Web + 原生微信小程序**。
 
-本项目是全新业务与全新代码，位于 `D:\Project\sweetory`；原有三个参考目录保持不动。
+本项目是全新业务与全新代码。
 
 ![甜序首页](docs/screenshots/home-desktop.png)
 
@@ -334,7 +334,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start.ps1 -ResetData
 | `JavaProject01/mall-microservice-*` | Spring Cloud Gateway、独立业务服务、统一 R、JWT、OpenFeign、Redis 安全增强、Vue 3 + Element Plus 管理端 | `sweet-gateway`、`sweet-auth/catalog/booking/trade`、`sweet-common`、`frontend` 管理后台 |
 | `source/sky-take-out` + `source/mp-weixin` + `source/project-rjwm-admin-vue-ts` + `springcache-demo` | SSM/MyBatis、Redis 缓存与定时任务、原生外卖小程序交互、Vue 管理端、分页/统一异常/常量设计 | MyBatis XML Mapper、H2 + Flyway 种子、`miniprogram/` 原生页面、`sweet-trade` 定时任务与日志、Redis 缓存/限流 |
 | `yihu-homecare` | 已验证的微服务多模块工程结构、H2 + Flyway、Feign 补偿、启动/停止/重置脚本、Redis 降级与验收方法、响应式视觉规范 | Maven 多模块、`scripts/start.ps1` / `stop.ps1` / `redis-helper.mjs`、H2+Flyway、Playwright 验收体系、可访问的界面设计 |
-
-三个参考目录中的业务代码未被复制为甜序业务；只在结构模式、工程脚本与依赖版本选型上继承与重构，主题、数据模型、接口、前端与管理后台均为本项目新写。
 
 `frontend/public/images/` 的甜点与空间照片下载自 Unsplash，用于本项目演示，原始图片 ID 与来源链接见该目录 `SOURCES.json`；商品名称/文案、品牌「甜序 Sweetory」、门店与人物均为虚构。TabBar 图标为本项目脚本生成的本地 PNG。字体使用系统字体，无运行期外部资源依赖。
